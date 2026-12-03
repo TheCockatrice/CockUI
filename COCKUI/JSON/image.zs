@@ -8,6 +8,7 @@ extend class UIImage {
         'scale', 'center', 'absolute', 'aspectFit', 'aspectScale', 'aspectFill', 'repeat'
     };
 
+
     override UIView _deserialize(JsonObject obj, Map<Name, UIView> templates, UIView parentView) {
         Super._deserialize(obj, templates, parentView);
 
@@ -25,6 +26,11 @@ extend class UIImage {
         string imageName;
         if(getOptionalString(obj, "image", imageName)) {
             tex = UITexture.Get(imageName);
+
+            // If we've already defined a slice, modify the slice image too
+            if(slices) {
+                slices.texture = UITexture.Get(imageName);
+            }
         }
 
         // Support slices
@@ -63,6 +69,70 @@ extend class UIImage {
                     imgStyle = i;
                     break;
                 }
+            }
+        }
+
+
+        if(getOptionalString(obj, "renderStyle", tString)) {
+            Name rs = Name(tString);
+            switch(rs) {
+                case 'none':
+                    renderStyle = STYLE_None;
+                    break;
+                case 'fuzzy':
+                    renderStyle = STYLE_Fuzzy;
+                    break;
+                case 'soultrans':
+                    renderStyle = STYLE_SoulTrans;
+                    break;
+                case 'optfuzzy':
+                    renderStyle = STYLE_OptFuzzy;
+                    break;
+                case 'stencil':
+                    renderStyle = STYLE_Stencil;
+                    break;
+                case 'translucent':
+                    renderStyle = STYLE_Translucent;
+                    break;
+                case 'add':
+                    renderStyle = STYLE_Add;
+                    break;
+                case 'shaded':
+                    renderStyle = STYLE_Shaded;
+                    break;
+                case 'translucentstencil':
+                    renderStyle = STYLE_TranslucentStencil;
+                    break;
+                case 'shadow':
+                    renderStyle = STYLE_Shadow;
+                    break;
+                case 'subtract':
+                    renderStyle = STYLE_Subtract;
+                    break;
+                case 'addstencil':
+                    renderStyle = STYLE_AddStencil;
+                    break;
+                case 'addshaded':
+                    renderStyle = STYLE_AddShaded;
+                    break;
+                case 'multiply':
+                    renderStyle = STYLE_Multiply;
+                    break;
+                case 'inversemultiply':
+                    renderStyle = STYLE_InverseMultiply;
+                    break;
+                case 'colorblend':
+                    renderStyle = STYLE_ColorBlend;
+                    break;
+                case 'source':
+                    renderStyle = STYLE_Source;
+                    break;
+                case 'coloradd':
+                    renderStyle = STYLE_ColorAdd;
+                    break;
+                default:
+                    renderStyle = STYLE_Normal;
+                    break;
             }
         }
 
