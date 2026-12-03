@@ -28,6 +28,14 @@ class UITexture {
         return tex;
     }
 
+	UITexture copy() {
+		UITexture tex = new("UITexture");
+		tex.path = path;
+		tex.texID = texID;
+		tex.size = size;
+		return tex;
+	}
+
 	bool isValid() {
 		return texID.isValid();
 	}
@@ -140,6 +148,21 @@ class NineSlice {
 		
         return slice;
     }
+
+
+	NineSlice copy() {
+		NineSlice slice = new("NineSlice");
+		slice.tl = tl;
+		slice.br = br;
+		slice.tlpix = tlpix;
+		slice.brpix = brpix;
+		slice.texture = texture.copy();
+		slice.drawCenter = drawCenter;
+		slice.scaleCenter = scaleCenter;
+		slice.scaleSides = scaleSides;
+		return slice;
+	}
+
 
     void setPixels(Vector2 topLeft, Vector2 bottomRight) {
 		tlpix = topLeft;

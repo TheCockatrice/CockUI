@@ -86,8 +86,8 @@ class UIImage : UIView {
             blendColor = t.blendColor;
             desaturation = t.desaturation;
             pixelAlign = t.pixelAlign;
-            tex = t.tex;
-            slices = t.slices;
+            tex = t.tex ? t.tex.copy() : null;
+            slices = t.slices ? t.slices.copy() : null;
             imgStyle = t.imgStyle;
             imgAnchor = t.imgAnchor;
             imgScale = t.imgScale;
@@ -98,6 +98,7 @@ class UIImage : UIView {
             drawShape = null;
             shapeTransform = null;
             requiresRebuild = true;
+            renderStyle = t.renderStyle;
         }
     }
 
