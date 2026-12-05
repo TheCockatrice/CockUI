@@ -210,7 +210,7 @@ class UIImage : UIView {
             drawShape.clear();
             UIBox b;
             boundingBoxToScreen(b);
-            slices.buildShape(drawShape, (0,0), b.size, cScale, usePixelBoundary: pixelAlign);
+            slices.buildShape(drawShape, (0,0), b.size, cScale, usePixelBoundary: pixelAlign, imageScale: imgScale);
 
         } else if(imgStyle == Image_Repeat) {
             if(!drawShape) {

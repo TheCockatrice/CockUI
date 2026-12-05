@@ -176,7 +176,7 @@ class NineSlice {
     }
 
 
-	void buildShape(Shape2D shape, Vector2 pos, Vector2 size, Vector2 scale = (1,1), int pointCount = 0, bool usePixelBoundary = false) {
+	void buildShape(Shape2D shape, Vector2 pos, Vector2 size, Vector2 scale = (1,1), int pointCount = 0, bool usePixelBoundary = false, Vector2 imageScale = (1,1)) {
 		Vector2 imageSize = texture.size;
 		
 		if(usePixelBoundary) {
@@ -198,8 +198,13 @@ class NineSlice {
 
 		double right = size.x;
 		double bottom = size.y;
-		Vector2 tls = scaleVec(tlpix, scale);
-		Vector2 brs = size - scaleVec(imageSize - brpix, scale);
+		Vector2 segScale = scaleVec(scale, imageScale);
+		Vector2 tls = scaleVec(tlpix, segScale);
+		Vector2 brs = size - scaleVec(imageSize - brpix, segScale);
+
+		// Size of one source segment on screen, used as the tile size when tiling
+		Vector2 midSrc = brpix - tlpix;
+		Vector2 midTile = scaleVec(midSrc, segScale);
 
 		Vector2 hpos[] = {
 			pos + (0, 0), 		pos + (tls.x, 0), 		pos + (brs.x, 0), 		pos + (right, 0),			// Top Row
@@ -220,8 +225,7 @@ class NineSlice {
 			if(scaleCenter) {
 				Shape2DHelper.AddQuadRaw(shape, hpos[5], hpos[10], uv[5], uv[10], pointCount);
 			} else {
-				Vector2 midScaledSize = (brs.x - tls.x, brs.y - tls.y);
-				Shape2DHelper.AddTiledQuads(shape, hpos[5], (brs.x - tls.x, brs.y - tls.y), midScaledSize, uv[5], (uv[10].x - uv[5].x, uv[10].y - uv[5].y), pointCount);
+				Shape2DHelper.AddTiledQuads(shape, hpos[5], (brs.x - tls.x, brs.y - tls.y), midTile, uv[5], (uv[10].x - uv[5].x, uv[10].y - uv[5].y), pointCount);
 			}
 		}
 
@@ -232,15 +236,15 @@ class NineSlice {
 			Shape2DHelper.AddQuadRaw(shape, hpos[4], hpos[9],  uv[4], uv[9],  pointCount);	// Left
 			Shape2DHelper.AddQuadRaw(shape, hpos[6], hpos[11], uv[6], uv[11], pointCount);	// Right
 		} else {
-			Vector2 topScaledSize 		= (brs.x - tls.x, tls.y);
-			Vector2 bottomScaledSize 	= (brs.x - tls.x, bottom - brs.y);
-			Vector2 leftScaledSize 		= (tls.x, 		  brs.y - tls.y);
-			Vector2 rightScaledSize 	= (right - brs.x, brs.y - tls.y);
+			Vector2 topTile 	= (midTile.x, tlpix.y * segScale.y);
+			Vector2 bottomTile 	= (midTile.x, (imageSize.y - brpix.y) * segScale.y);
+			Vector2 leftTile 	= (tlpix.x * segScale.x, midTile.y);
+			Vector2 rightTile 	= ((imageSize.x - brpix.x) * segScale.x, midTile.y);
 
-			Shape2DHelper.AddTiledQuads(shape, hpos[1], (brs.x - tls.x, tls.y), topScaledSize, uv[1], (uv[6].x - uv[1].x, uv[6].y - uv[1].y), pointCount);					// Top
-			Shape2DHelper.AddTiledQuads(shape, hpos[9], (brs.x - tls.x, bottom - brs.y), bottomScaledSize, uv[9], (uv[14].x - uv[9].x, uv[14].y - uv[9].y), pointCount);	// Bottom
-			Shape2DHelper.AddTiledQuads(shape, hpos[4], (tls.x, brs.y - tls.y), leftScaledSize, uv[4], (uv[9].x - uv[4].x, uv[9].y - uv[4].y), pointCount);					// Left
-			Shape2DHelper.AddTiledQuads(shape, hpos[6], (right - brs.x, brs.y - tls.y), rightScaledSize, uv[6], (uv[11].x - uv[6].x, uv[11].y - uv[6].y), pointCount);		// Right
+			Shape2DHelper.AddTiledQuads(shape, hpos[1], (brs.x - tls.x, tls.y), topTile, uv[1], (uv[6].x - uv[1].x, uv[6].y - uv[1].y), pointCount);					// Top
+			Shape2DHelper.AddTiledQuads(shape, hpos[9], (brs.x - tls.x, bottom - brs.y), bottomTile, uv[9], (uv[14].x - uv[9].x, uv[14].y - uv[9].y), pointCount);		// Bottom
+			Shape2DHelper.AddTiledQuads(shape, hpos[4], (tls.x, brs.y - tls.y), leftTile, uv[4], (uv[9].x - uv[4].x, uv[9].y - uv[4].y), pointCount);					// Left
+			Shape2DHelper.AddTiledQuads(shape, hpos[6], (right - brs.x, brs.y - tls.y), rightTile, uv[6], (uv[11].x - uv[6].x, uv[11].y - uv[6].y), pointCount);		// Right
 		}
     }
 }
