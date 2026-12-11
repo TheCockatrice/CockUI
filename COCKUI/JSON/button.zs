@@ -12,8 +12,10 @@ extend class UIButton {
         hasFont = getOptionalString(obj, "font", fontName);
         getOptionalDouble(obj, "imgScaleX", imgScale.x);
         getOptionalDouble(obj, "imgScaleY", imgScale.y);
+        if(getOptionalDouble(obj, "imgScale", imgScale.x)) imgScale.y = imgScale.x;
         getOptionalString(obj, "textAlign", textAlignString);
         getOptionalString(obj, "command", command);
+        getOptionalBool(obj, "selected", selected);
         
         double desat;
         if(getOptionalDouble(obj, "desaturation", desat)) desaturation = desat;

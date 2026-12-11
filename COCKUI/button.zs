@@ -671,7 +671,7 @@ class UIButton : UIControl {
             drawShape.clear();
             UIBox b;
             boundingBoxToScreen(b);
-            bstate.slices.buildShape(drawShape, (0,0), b.size, cScale, usePixelBoundary: pixelAlign);
+            bstate.slices.buildShape(drawShape, (0,0), b.size, cScale, usePixelBoundary: pixelAlign, imageScale: imgScale);
         }
 
         requiresRebuild = false;
