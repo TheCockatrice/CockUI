@@ -30,6 +30,12 @@ extend class UISlider {
         slideButt = UISliderButton( deserializeOptionalView(obj, "button", 'UISliderButton', slideButt, templates) );
         if(slideButt.parent == null) add(slideButt);
 
+        bgImage = UIImage( deserializeOptionalView(obj, "bgImage", 'UIImage', bgImage, templates) );
+        if(bgImage && bgImage.parent == null) add(bgImage);
+
+        slideImage = UIImage( deserializeOptionalView(obj, "slideImage", 'UIImage', slideImage, templates) );
+        if(slideImage && slideImage.parent == null) add(slideImage);
+
         if(!slideButt) {
             // Slide button must be specified
             ThrowAbortException("UISlider::_deserialize No 'slideButt' inherited or specified for '%s'", getClassName());
@@ -38,7 +44,6 @@ extend class UISlider {
         if(buttonScrollSize == 0) {
             buttonScrollSize = slideButt.frame.size.x;
         }
-
 
         return self;
     }
