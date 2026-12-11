@@ -36,8 +36,20 @@ extend class UIView {
 
         getOptionalDouble(obj, "x", frame.pos.x);
         getOptionalDouble(obj, "y", frame.pos.y);
-        getOptionalDouble(obj, "width", frame.size.x);
-        getOptionalDouble(obj, "height", frame.size.y);
+        if( getOptionalDouble(obj, "width", frame.size.x) ) {
+            // Overwrite width pin if it exists
+            if(widthPin) {
+                widthPin.value = frame.size.x;
+                widthPin.isFactor = false;
+            }
+        }
+        if( getOptionalDouble(obj, "height", frame.size.y) ) {
+            // Overwrite height pin if it exists
+            if(heightPin) {
+                heightPin.value = frame.size.y;
+                heightPin.isFactor = false;
+            }
+        }
         getOptionalDouble(obj, "minWidth", minSize.x);
         getOptionalDouble(obj, "minHeight", minSize.y);
         getOptionalDouble(obj, "maxWidth", maxSize.x);
@@ -72,6 +84,14 @@ extend class UIView {
             if(tempStr ~== "min") {
                 if(widthPin) widthPin.value = UIView.Size_Min;
                 else pinWidth(UIView.Size_Min);
+            } else if(tempStr.rightIndexOf("%") == tempStr.length() - 1) {
+                // Allow percentage based width values
+                double factor = ( tempStr.mid(0, tempStr.length() - 1) ).toDouble() / 100.0;
+                if(widthPin) {
+                    widthPin.value = factor;
+                    widthPin.isFactor = true;
+                    widthPin.offset = 0;
+                } else pinWidth(factor, isFactor: true);
             }
         }
 
@@ -81,6 +101,14 @@ extend class UIView {
             if(tempStr ~== "min") {
                 if(heightPin) heightPin.value = UIView.Size_Min;
                 else pinHeight(UIView.Size_Min);
+            } else if(tempStr.rightIndexOf("%") == tempStr.length() - 1) {
+                // Allow percentage based height values
+                double factor = ( tempStr.mid(0, tempStr.length() - 1) ).toDouble() / 100.0;
+                if(heightPin) {
+                    heightPin.value = factor;
+                    heightPin.isFactor = true;
+                    heightPin.offset = 0;
+                } else pinHeight(factor, isFactor: true);
             }
         }
 
