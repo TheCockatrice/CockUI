@@ -98,6 +98,7 @@ class UISlider : UIControl {
     UIImage bgImage, slideImage;
     UISliderButton slideButt;
     UIPin slideImagePin;
+    UIPadding slideImagePadding;
 
     bool buttNeedsLayout;
 
@@ -189,6 +190,7 @@ class UISlider : UIControl {
         forceIncrement = false;
         selectButtonOnFocus = false;
         buttNeedsLayout = true;
+        slideImagePadding.zero();
 
         return self;
     }
@@ -213,6 +215,7 @@ class UISlider : UIControl {
             scaleButton = t.scaleButton;
             forceIncrement = t.forceIncrement;
             selectButtonOnFocus = t.selectButtonOnFocus;
+            slideImagePadding.copy(t.slideImagePadding);
 
             if(t.bgImage) bgImage = UIImage(subviews[t.indexOf(t.bgImage)]);
             if(t.slideImage) slideImage = UIImage(subviews[t.indexOf(t.slideImage)]);
@@ -247,10 +250,10 @@ class UISlider : UIControl {
         // TODO: Allow a image for vertical bars too eventually
         if(slideSlices && !isVertical) {
             slideImage = new("UIImage").init((0,0), (0,0), "", slideSlices);
-            slideImage.pin(UIPin.Pin_Left);
+            slideImage.pin(UIPin.Pin_Left, offset: slideImagePadding.left);
             slideImagePin = slideImage.pin(UIPin.Pin_Right, UIPin.Pin_Left);
-            slideImage.pin(UIPin.Pin_Top);
-            slideImage.pin(UIPin.Pin_Bottom);
+            slideImage.pin(UIPin.Pin_Top, offset: slideImagePadding.top);
+            slideImage.pin(UIPin.Pin_Bottom, offset: -slideImagePadding.bottom);
             slideImage.raycastTarget = false;
             add(slideImage);
         }
@@ -354,7 +357,13 @@ class UISlider : UIControl {
             if(isVertical) {
                 slideImagePin.value = ((normValue * frame.size.y) / (frame.size.y - buttonScrollSize));
             } else {
-                slideImagePin.offset = (normValue * (frame.size.x - buttonScrollSize)) + buttonScrollSize;
+                double totalWidth = frame.size.x - slideImagePadding.left - slideImagePadding.right;
+                slideImagePin.offset = slideImagePadding.left + (normValue * (totalWidth - buttonScrollSize)) + buttonScrollSize;
+                
+                // Set minimum offset to match the slice sizes
+                if(slideImage.slices && slideImage.slices.texture) {
+                    slideImagePin.offset = max(slideImagePin.offset, slideImagePadding.left + (slideImage.slices.tlPix.x + (slideImage.slices.texture.size.x - slideImage.slices.brPix.x)) * slideImage.imgScale.x);
+                }
             }
             slideImage.layout(cScale, cAlpha);
         }

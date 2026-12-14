@@ -52,4 +52,11 @@ struct UIPadding {
         right = r;
         bottom = b;
     }
+
+    void copy(in UIPadding p) {
+        left = p.left;
+        top = p.top;
+        right = p.right;
+        bottom = p.bottom;
+    }
 }
