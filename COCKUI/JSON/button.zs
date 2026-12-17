@@ -54,6 +54,15 @@ extend class UIButton {
             getOptionalDouble(obj, "fontScaleX", label.fontScale.x);
             getOptionalDouble(obj, "fontScaleY", label.fontScale.y);
 
+            double fntSize = 0;
+            if(getOptionalDouble(obj, "fontHeight", fntSize) || getOptionalDouble(obj, "fontSize", fntSize)) {
+                if(fntSize <= 1) {
+                    ThrowAbortException("UIButton: Invalid font size '%f' for button label with text '%s' in object %s", fntSize, text, obj.getClassName());
+                }
+
+                label.scaleToHeight(fntSize);
+            }
+
             string col;
             if(getOptionalString(obj, "shadowColor", col)) label.shadowColor = parseColor(col);
             if(getOptionalString(obj, "textColor", col)) label.textColor = parseColor(col);
